@@ -1,0 +1,14 @@
+.vscode/**
+.vscode-test/**
+src/**
+test/**
+node_modules/**
+.github/**
+.gitignore
+**/*.map
+**/*.ts
+tsconfig.json
+vsce.*
+ffmpeg-install/**
+*.zip
+*.vsix

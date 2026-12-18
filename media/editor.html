@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="${csp}" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Omni Media Preview</title>
+    <link rel="stylesheet" href="${mainCss}" />
+</head>
+<body>
+    <header class="toolbar">
+        <span id="filename" class="filename">No file</span>
+        <span id="badge" class="badge"></span>
+        <span class="spacer"></span>
+        <button id="live-btn" class="toolbar-btn"
+            title="Open the Live Stream Lab: preview a camera stream and compare compute across pipelines">Live Stream Lab</button>
+        <button class="toolbar-btn convert-btn" data-format="mp4"
+            title="Convert this file to MP4 using FFmpeg installed on your system">Save as MP4</button>
+        <button class="toolbar-btn convert-btn" data-format="webm"
+            title="Convert this file to WebM using FFmpeg installed on your system">Save as WebM</button>
+        <button class="toolbar-btn convert-btn" data-format="png"
+            title="Convert the first frame to PNG using FFmpeg installed on your system">Save as PNG</button>
+    </header>
+
+    <div id="stage" class="stage">
+        <div id="placeholder" class="placeholder">
+            Select an image or video file to preview.
+        </div>
+    </div>
+
+    <div id="progress-wrap" class="progress-wrap hidden">
+        <span id="progress-text" class="progress-label">0%</span>
+        <div class="progress-track">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <button id="cancel-btn" class="toolbar-btn">Cancel</button>
+    </div>
+
+    <footer class="statusbar">
+        <span id="status">No file opened.</span>
+    </footer>
+
+    <script src="${mainJs}"></script>
+    <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+    <script src="https://unpkg.com/utif@3.1.0/UTIF.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+    <script src="https://unpkg.com/psd.js@3.4.0/dist/psd.min.js"></script>
+</body>
+</html>

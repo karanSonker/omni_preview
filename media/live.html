@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="${csp}" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Stream Lab</title>
+    <link rel="stylesheet" href="${mainCss}" />
+</head>
+<body>
+    <header class="toolbar">
+        <span class="title">Live Stream Lab</span>
+        <span id="cap-ffmpeg" class="badge badge-off">FFmpeg</span>
+        <span id="cap-nvidia" class="badge badge-off">NVENC</span>
+        <span id="cap-gst" class="badge badge-off">GStreamer</span>
+        <span id="session-timer" class="session-timer">—</span>
+    </header>
+
+    <div class="config">
+        <input id="stream-url" type="text" spellcheck="false"
+            placeholder="rtsp://user:pass@camera-ip:554/stream1  or  rtmp://…" />
+        <label class="seconds" title="Live previews continuously; Record captures a fixed-length file and reports when it finishes.">
+            <select id="mode">
+                <option value="live">Live</option>
+                <option value="record">Record</option>
+            </select>
+        </label>
+        <label class="seconds" id="record-seconds-wrap" title="How long to capture in Record mode.">
+            <input id="record-seconds" type="number" min="5" max="3600" value="60" /> s
+        </label>
+
+        <button id="start-btn" class="btn primary">Start</button>
+        <button id="stop-btn" class="btn">Stop</button>
+        <button id="benchmark-btn" class="btn accent" title="Run every available pipeline for N seconds each and compare compute">
+            Benchmark all
+        </button>
+        <label class="seconds" title="RTP transport used to pull the stream. Many cameras only deliver reliable real-time data over one of the two.">
+            <select id="transport">
+                <option value="tcp">TCP</option>
+                <option value="udp">UDP</option>
+            </select>
+        </label>
+        <label class="seconds" title="Some VS Code builds cannot decode camera audio (AAC/G.711), which breaks playback entirely. Uncheck to stream video only.">
+            <input id="audio" type="checkbox" checked /> audio
+        </label>
+        <label class="seconds">
+            <input id="bench-seconds" type="number" min="5" max="60" value="12" /> s/pipeline
+        </label>
+    </div>
+
+    <div id="presets" class="presets"></div>
+
+    <section id="ptz-section" class="ptz hidden">
+        <span class="ptz-title">Camera control</span>
+        <div id="ptz-pad" class="ptz-pad">
+            <button class="ptz-btn ptz-up" data-pan="0" data-tilt="1" title="Tilt up">▲</button>
+            <button class="ptz-btn ptz-left" data-pan="-1" data-tilt="0" title="Pan left">◀</button>
+            <button class="ptz-btn ptz-home" id="ptz-home" title="Stop movement">■</button>
+            <button class="ptz-btn ptz-right" data-pan="1" data-tilt="0" title="Pan right">▶</button>
+            <button class="ptz-btn ptz-down" data-pan="0" data-tilt="-1" title="Tilt down">▼</button>
+        </div>
+        <div class="ptz-zoom">
+            <button class="ptz-btn" id="ptz-zoom-in" title="Zoom in">+</button>
+            <button class="ptz-btn" id="ptz-zoom-out" title="Zoom out">−</button>
+        </div>
+        <label class="seconds" title="Speed of continuous movement.">
+            speed
+            <input id="ptz-speed" type="number" min="0.1" max="1" step="0.1" value="0.6" />
+        </label>
+        <select id="ptz-presets" title="Jump to a saved camera position">
+            <option value="">presets…</option>
+        </select>
+    </section>
+
+    <div class="split">
+        <div class="player-wrap">
+            <video id="video" controls muted autoplay playsinline></video>
+            <div id="player-status" class="player-status">
+                No stream. Enter a camera URL, pick a pipeline and press Start.
+            </div>
+            <div id="record-progress" class="record-progress hidden">
+                <div class="record-bar"><div id="record-fill" class="record-fill"></div></div>
+                <span id="record-label">Recording…</span>
+            </div>
+        </div>
+
+        <aside class="side">
+            <section>
+                <h2>Live compute <span id="metric-preset" class="metric-preset">—</span></h2>
+                <div class="gauges">
+                    <div class="gauge"><span class="g-label">CPU</span><span id="m-cpu" class="g-value">—</span><span class="g-unit">%</span></div>
+                    <div class="gauge"><span class="g-label">RAM</span><span id="m-ram" class="g-value">—</span><span class="g-unit">MB</span></div>
+                    <div class="gauge"><span class="g-label">Commit</span><span id="m-commit" class="g-value">—</span><span class="g-unit">MB</span></div>
+                    <div class="gauge"><span class="g-label">GPU</span><span id="m-gpu" class="g-value">—</span><span class="g-unit">%</span></div>
+                    <div class="gauge"><span class="g-label">VRAM</span><span id="m-vram" class="g-value">—</span><span class="g-unit">MB</span></div>
+                    <div class="gauge"><span class="g-label">Shared</span><span id="m-shared" class="g-value">—</span><span class="g-unit">MB</span></div>
+                    <div class="gauge"><span class="g-label">FPS</span><span id="m-fps" class="g-value">—</span><span class="g-unit"></span></div>
+                    <div class="gauge"><span class="g-label">Bitrate</span><span id="m-bitrate" class="g-value">—</span><span class="g-unit">kb/s</span></div>
+                    <div class="gauge"><span class="g-label">Speed</span><span id="m-speed" class="g-value">—</span><span class="g-unit">×</span></div>
+                </div>
+            </section>
+
+            <section id="report-section" class="hidden">
+                <h2>
+                    Compute report
+                    <button id="open-report-btn" class="btn small" title="Open the saved report file">Open file</button>
+                </h2>
+                <div id="report-summary" class="report-summary"></div>
+                <div id="report-notes" class="report-notes"></div>
+            </section>
+
+            <section>
+                <h2>Pipeline comparison <button id="clear-btn" class="btn small">Clear</button></h2>
+                <table id="compare-table" class="compare-table">
+                    <thead>
+                        <tr>
+                            <th>Pipeline</th>
+                            <th>CPU %</th>
+                            <th>RAM MB</th>
+                            <th>GPU %</th>
+                            <th>VRAM MB</th>
+                            <th>FPS</th>
+                            <th>kb/s</th>
+                        </tr>
+                    </thead>
+                    <tbody id="compare-body"></tbody>
+                </table>
+                <div id="benchmark-note" class="benchmark-note">
+                    "Benchmark all" runs every available pipeline and ranks them by CPU.
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <footer class="statusbar"><span id="status">Ready.</span></footer>
+
+    <script src="${mainJs}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+</body>
+</html>

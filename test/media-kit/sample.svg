@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240">
+  <rect width="400" height="240" fill="#1e1e2e"/>
+  <circle cx="200" cy="120" r="70" fill="#007acc"/>
+  <text x="200" y="128" font-family="Segoe UI, sans-serif" font-size="28" fill="#ffffff" text-anchor="middle">Omni Media</text>
+  <text x="200" y="200" font-family="Segoe UI, sans-serif" font-size="16" fill="#89d185" text-anchor="middle">SVG preview works!</text>
+</svg>

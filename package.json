@@ -1,0 +1,162 @@
+{
+  "name": "omni-media-preview",
+  "displayName": "Display Live Video",
+  "description": "Preview supported image and video formats in VS Code, including AVI, MKV, MOV, SVG, TIFF, HEIC and PSD, with a local RTSP camera viewer.",
+  "version": "0.0.2",
+  "publisher": "KaranSonker",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "video",
+    "image",
+    "preview",
+    "player",
+    "avi",
+    "mkv",
+    "mov",
+    "tiff",
+    "heic",
+    "svg",
+    "ffmpeg",
+    "live",
+    "stream",
+    "rtsp",
+    "camera"
+  ],
+  "activationEvents": [
+    "onCustomEditor:omniMedia.preview"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Omni Media Preview",
+      "properties": {
+        "omniMedia.ffmpegPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Absolute path to an `ffmpeg` executable. Leave empty to use the private copy downloaded into this extension's storage, or an FFmpeg found on `PATH`."
+        }
+      }
+    },
+    "customEditors": [
+      {
+        "viewType": "omniMedia.preview",
+        "displayName": "Omni Media Preview",
+        "selector": [
+          {
+            "filenamePattern": "*.{avi,mkv,mov,wmv,flv,3gp,ts,m2ts,m2v,mts,mpg,mpeg,vob,asf,rmvb,rm,divx}"
+          },
+          {
+            "filenamePattern": "*.{svg,tif,tiff,heic,heif,avif,psd,ppm,pgm,pbm}"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "omniMedia.openWithPreview",
+        "title": "Open with Omni Media Preview",
+        "category": "Omni Media"
+      },
+      {
+        "command": "omniMedia.convertToMp4",
+        "title": "Convert to MP4 (FFmpeg)",
+        "category": "Omni Media"
+      },
+      {
+        "command": "omniMedia.convertToWebm",
+        "title": "Convert to WebM (FFmpeg)",
+        "category": "Omni Media"
+      },
+      {
+        "command": "omniMedia.convertToPng",
+        "title": "Convert to PNG (FFmpeg)",
+        "category": "Omni Media"
+      },
+      {
+        "command": "omniMedia.rtspViewer",
+        "title": "RTSP Viewer: Open Camera Viewer",
+        "category": "Omni Media"
+      },
+      {
+        "command": "omniMedia.rtsp_preview",
+        "title": "RTSP Preview: Open Camera Viewer (rtsp_preview)",
+        "category": "Omni Media"
+      },
+      {
+        "command": "omniMedia.openLiveStream",
+        "title": "Open Live Stream Lab",
+        "category": "Omni Media"
+      },
+      {
+        "command": "omniMedia.installFfmpeg",
+        "title": "Install / Repair FFmpeg",
+        "category": "Omni Media"
+      },
+      {
+        "command": "omniMedia.installMediamtx",
+        "title": "Install / Repair MediaMTX",
+        "category": "Omni Media"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "omniMedia.openLiveStream",
+          "when": "activeCustomEditorId == 'omniMedia.preview'",
+          "group": "navigation@1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "omniMedia.openWithPreview",
+          "when": "resourceScheme == file && resourceExtname =~ /^\\.(avi|mkv|mov|wmv|flv|3gp|ts|m2ts|m2v|mts|mpg|mpeg|vob|asf|rmvb|rm|divx|svg|tif|tiff|heic|heif|avif|psd|ppm|pgm|pbm)$/i",
+          "group": "navigation@1"
+        },
+        {
+          "command": "omniMedia.convertToMp4",
+          "when": "resourceScheme == file && resourceExtname =~ /^\\.(avi|mkv|mov|wmv|flv|3gp|ts|m2ts|m2v|mts|mpg|mpeg|vob|asf|rmvb|rm|divx|m4v)$/i",
+          "group": "omni@1"
+        },
+        {
+          "command": "omniMedia.convertToWebm",
+          "when": "resourceScheme == file && resourceExtname =~ /^\\.(avi|mkv|mov|wmv|flv|3gp|ts|m2ts|m2v|mts|mpg|mpeg|vob|asf|rmvb|rm|divx|m4v)$/i",
+          "group": "omni@2"
+        },
+        {
+          "command": "omniMedia.convertToPng",
+          "when": "resourceScheme == file && resourceExtname =~ /^\\.(svg|tif|tiff|heic|heif|avif|psd|ppm|pgm|pbm|png|jpg|jpeg|webp|bmp|gif)$/i",
+          "group": "omni@3"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package --allow-missing-repository",
+    "test": "npm run compile && node --test test/preflight.test.js",
+    "release-harness": "npm run compile && node --test test/release-harness.test.js",
+    "preflight": "npm test && npm run release-harness"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.74.0",
+    "@vscode/vsce": "^3.2.1",
+    "typescript": "^5.5.4"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "css-what": "8.1.0",
+      "glob": "14.0.6",
+      "minimatch": "11.0.13"
+    }
+  }
+}

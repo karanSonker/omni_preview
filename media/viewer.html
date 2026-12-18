@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RTSP Viewer</title>
+    <link rel="stylesheet" href="/viewer.css" />
+</head>
+<body>
+    <header>
+        <h1>RTSP Viewer</h1>
+        <span id="caps" class="caps">checking tools…</span>
+    </header>
+
+    <section class="card intro" id="intro">
+        <h2>How to use this</h2>
+        <ol class="steps">
+            <li><strong>Enter your camera details</strong> below — the IP, username,
+                password and the stream path. If you have a ready-made link,
+                paste it into the last box instead.</li>
+            <li><strong>Press <em>Test connection</em></strong> to confirm the camera
+                answers. It shows the resolution, codec and frame rate it found.</li>
+            <li><strong>Pick a mode and press start:</strong> <em>Live</em> to watch the
+                feed now, or <em>Record</em> to save a video file and get a compute
+                report when it finishes.</li>
+        </ol>
+        <p class="hint">
+            Nothing is installed by hand: FFmpeg is downloaded on first use, and
+            MediaMTX or GStreamer are optional extras you can add from the tool
+            list in the header. Everything runs on your machine — the page is
+            served from <code>127.0.0.1</code>.
+        </p>
+    </section>
+
+    <section class="card">
+        <h2>1. Connect</h2>
+        <div class="grid">
+            <label>Camera IP / host
+                <input id="host" type="text" placeholder="192.168.1.240" spellcheck="false" />
+            </label>
+            <label>Port
+                <input id="port" type="number" placeholder="554" spellcheck="false" />
+            </label>
+            <label>Username
+                <input id="user" type="text" placeholder="admin" spellcheck="false" autocomplete="off" />
+            </label>
+            <label>Password
+                <input id="pass" type="password" placeholder="••••••" autocomplete="off" />
+            </label>
+            <label>Path
+                <input id="path" type="text" placeholder="/live/channel0" spellcheck="false" />
+            </label>
+            <label class="wide">…or a full RTSP link
+                <input id="fullUrl" type="text" spellcheck="false"
+                    placeholder="rtsp://user:pass@192.168.1.240:5543/live/channel0" />
+            </label>
+        </div>
+
+        <div class="row">
+            <label class="inline" title="RTP transport. TCP is safer on paper, but many cameras only deliver real-time data over UDP.">
+                Transport
+                <select id="transport">
+                    <option value="udp">UDP</option>
+                    <option value="tcp">TCP</option>
+                </select>
+            </label>
+            <label class="inline" title="Some browsers cannot decode camera audio (AAC/G.711), which breaks playback. Uncheck to stream video only.">
+                <input id="audio" type="checkbox" /> include audio
+            </label>
+            <label class="inline" title="Stores the password in this browser's local storage so the form is filled in next time. Untick to keep it out of the browser.">
+                <input id="rememberPass" type="checkbox" checked /> remember password
+            </label>
+            <button id="testBtn" class="btn">Test connection</button>
+            <span id="specs" class="specs"></span>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>2. Choose a mode</h2>
+        <div class="modes">
+            <label class="mode">
+                <input type="radio" name="mode" value="live" checked />
+                <span><strong>Live</strong> — watch the feed now</span>
+            </label>
+            <label class="mode">
+                <input type="radio" name="mode" value="record" />
+                <span><strong>Record</strong> — capture a video and get a compute report</span>
+            </label>
+        </div>
+
+        <div class="grid">
+            <label>Pipeline
+                <select id="preset"></select>
+            </label>
+            <label id="secondsWrap">Length (seconds)
+                <input id="seconds" type="number" min="5" max="3600" value="60" />
+            </label>
+            <label id="compareSecondsWrap">Per-pipeline seconds for the comparison
+                <input id="compareSeconds" type="number" min="5" max="120" value="20" />
+            </label>
+        </div>
+        <p id="presetDetail" class="preset-detail"></p>
+
+        <div class="row">
+            <button id="startBtn" class="btn primary">Start live</button>
+            <button id="stopBtn" class="btn">Stop</button>
+            <span id="state" class="state">idle</span>
+        </div>
+    </section>
+
+    <section class="card" id="playerCard">
+        <h2>Live feed <span id="playerHint" class="hint"></span></h2>
+        <div class="stage">
+            <video id="video" controls autoplay muted playsinline></video>
+            <div id="overlay" class="overlay">Enter your camera details above, then press Start live.</div>
+            <div id="progress" class="progress hidden">
+                <div class="bar"><div id="progressFill"></div></div>
+                <span id="progressText"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="card hidden" id="ptzCard">
+        <h2>Camera control <span id="ptzHint" class="hint"></span></h2>
+        <div class="ptz">
+            <div class="pad">
+                <button class="pad-btn up" data-pan="0" data-tilt="1" title="Tilt up">▲</button>
+                <button class="pad-btn left" data-pan="-1" data-tilt="0" title="Pan left">◀</button>
+                <button class="pad-btn home" id="padHome" title="Stop">■</button>
+                <button class="pad-btn right" data-pan="1" data-tilt="0" title="Pan right">▶</button>
+                <button class="pad-btn down" data-pan="0" data-tilt="-1" title="Tilt down">▼</button>
+            </div>
+            <div class="zoom">
+                <button class="pad-btn" id="zoomIn" title="Zoom in">+</button>
+                <button class="pad-btn" id="zoomOut" title="Zoom out">−</button>
+            </div>
+            <label class="inline">Speed
+                <input id="ptzSpeed" type="number" min="0.1" max="1" step="0.1" value="0.6" />
+            </label>
+            <select id="presets" title="Saved camera positions">
+                <option value="">presets…</option>
+            </select>
+        </div>
+    </section>
+
+    <section class="card" id="computeCard">
+        <h2>Compute <span id="computeHint" class="hint">sampled every 2 s</span></h2>
+        <div class="gauges">
+            <div class="gauge"><span>CPU</span><b id="mCpu">—</b><i>%</i></div>
+            <div class="gauge"><span>CPU of all</span><b id="mCpuAll">—</b><i>%</i></div>
+            <div class="gauge"><span>GPU</span><b id="mGpu">—</b><i>%</i></div>
+            <div class="gauge"><span>VRAM</span><b id="mVram">—</b><i>MB</i></div>
+            <div class="gauge"><span>RAM</span><b id="mRam">—</b><i>MB</i></div>
+            <div class="gauge"><span>Commit</span><b id="mCommit">—</b><i>MB</i></div>
+            <div class="gauge"><span>FPS</span><b id="mFps">—</b><i></i></div>
+            <div class="gauge"><span>Bitrate</span><b id="mBitrate">—</b><i>kb/s</i></div>
+            <div class="gauge"><span>Speed</span><b id="mSpeed">—</b><i>×</i></div>
+        </div>
+    </section>
+
+    <section class="card hidden" id="resultCard">
+        <h2>Recording <span id="resultHint" class="hint"></span></h2>
+        <div id="resultBody"></div>
+        <div class="row">
+            <a id="downloadVideo" class="btn primary hidden" href="/download/video">Download video</a>
+            <a id="downloadMd" class="btn hidden" href="/download/report?format=md">Report (Markdown)</a>
+            <a id="downloadJson" class="btn hidden" href="/download/report?format=json">Report (JSON)</a>
+        </div>
+    </section>
+
+    <section class="card" id="compareCard">
+        <h2>
+            Pipeline comparison
+            <button id="compareBtn" class="btn accent">Compare all pipelines</button>
+        </h2>
+        <p class="hint">
+            Every pipeline captures the same number of seconds. Rows are metrics,
+            columns are pipelines, so the cost of each encoder is directly comparable.
+        </p>
+        <div class="table-wrap">
+            <table id="compareTable">
+                <thead><tr id="compareHead"></tr></thead>
+                <tbody id="compareBody"></tbody>
+            </table>
+        </div>
+        <div id="compareNote" class="note"></div>
+    </section>
+
+    <footer><span id="status">Ready.</span></footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+    <script src="/viewer-storage.js"></script>
+    <script src="/viewer.js"></script>
+</body>
+</html>

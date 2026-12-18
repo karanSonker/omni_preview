@@ -1,0 +1,12 @@
+@'
+node_modules/
+out/
+*.vsix
+ffmpeg-install/
+ffmpeg-master*.zip
+ffmpeg-release-essentials.zip
+test/live-e2e-results.txt
+test/mediamtx/mediamtx.exe
+test/mediamtx/auto.crt
+test/mediamtx/auto.key
+'@ | Set-Content -Encoding ascii .gitignore

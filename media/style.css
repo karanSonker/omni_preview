@@ -1,0 +1,135 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--vscode-editor-background);
+    color: var(--vscode-editor-foreground);
+    font-family: var(--vscode-font-family);
+    font-size: var(--vscode-font-size);
+    user-select: none;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--vscode-panel-border);
+    flex: none;
+}
+
+.filename {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 40%;
+}
+
+.badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--vscode-badge-background, #007acc);
+    color: var(--vscode-badge-foreground, #ffffff);
+}
+
+.spacer {
+    flex: 1;
+}
+
+.toolbar-btn {
+    padding: 3px 10px;
+    background: var(--vscode-button-secondaryBackground);
+    color: var(--vscode-button-secondaryForeground);
+    border: 1px solid transparent;
+    border-radius: 2px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+}
+
+.toolbar-btn:hover {
+    background: var(--vscode-button-secondaryHoverBackground);
+}
+
+.stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 12px;
+}
+
+.placeholder {
+    color: var(--vscode-descriptionForeground);
+}
+
+.media {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+video.media {
+    background: #000;
+}
+
+.progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-top: 1px solid var(--vscode-panel-border);
+    flex: none;
+}
+
+.progress-wrap.hidden {
+    display: none;
+}
+
+.progress-label {
+    font-size: 12px;
+    min-width: 44px;
+    text-align: right;
+    color: var(--vscode-descriptionForeground);
+}
+
+.progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--vscode-editorWidget-background, #252526);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0;
+    background: var(--vscode-focusBorder, #007fd4);
+    transition: width 0.2s ease;
+}
+
+.statusbar {
+    padding: 4px 10px;
+    font-size: 12px;
+    min-height: 22px;
+    color: var(--vscode-descriptionForeground);
+    border-top: 1px solid var(--vscode-panel-border);
+    flex: none;
+}
+
+.statusbar .error {
+    color: var(--vscode-errorForeground);
+}
